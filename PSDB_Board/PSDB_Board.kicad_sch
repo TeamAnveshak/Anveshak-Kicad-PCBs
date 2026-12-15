@@ -4987,148 +4987,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:NetTie_2"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "NT"
-				(at 0 1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "NetTie_2"
-				(at 0 -1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Net tie, 2 pins"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "net tie short"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Net*Tie*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "NetTie_2_0_1"
-				(polyline
-					(pts
-						(xy -1.27 0) (xy 1.27 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "NetTie_2_1_1"
-				(pin passive line
-					(at -2.54 0 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 0 180)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -7677,12 +7535,6 @@
 		(uuid "01784ea2-a094-4759-a959-8b31de66cccd")
 	)
 	(junction
-		(at 170.18 223.52)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "025a6423-a32d-4da5-a9a2-b0398d01ea73")
-	)
-	(junction
 		(at 558.8 256.54)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7765,12 +7617,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "47c280b8-a805-467f-ba4c-b6f65c8a0e33")
-	)
-	(junction
-		(at 154.94 223.52)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "4b621a18-17a9-45f5-9a8e-fc0b13de38dd")
 	)
 	(junction
 		(at 43.18 88.9)
@@ -8694,16 +8540,6 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 223.52) (xy 154.94 228.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "16b6150c-fcc0-477d-92b1-a45bb0a4ad61")
-	)
-	(wire
-		(pts
 			(xy 144.78 502.92) (xy 144.78 500.38)
 		)
 		(stroke
@@ -9034,7 +8870,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 223.52) (xy 154.94 215.9)
+			(xy 154.94 215.9) (xy 154.94 228.6)
 		)
 		(stroke
 			(width 0)
@@ -10704,7 +10540,7 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 223.52) (xy 170.18 215.9)
+			(xy 170.18 215.9) (xy 170.18 228.6)
 		)
 		(stroke
 			(width 0)
@@ -11901,16 +11737,6 @@
 			(type default)
 		)
 		(uuid "a1140d7d-59ec-4b31-b4e1-c1d918e2b920")
-	)
-	(wire
-		(pts
-			(xy 170.18 223.52) (xy 170.18 228.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a12ee779-f779-483b-a62c-56993cf991ae")
 	)
 	(wire
 		(pts
@@ -13234,16 +13060,6 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 223.52) (xy 170.18 223.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d96d1055-cf2c-4b23-b7c2-19ab14992c21")
-	)
-	(wire
-		(pts
 			(xy 375.92 233.68) (xy 375.92 231.14)
 		)
 		(stroke
@@ -13621,16 +13437,6 @@
 			(type default)
 		)
 		(uuid "e868cc2c-5351-4bf9-adae-e3d057e2bb95")
-	)
-	(wire
-		(pts
-			(xy 160.02 223.52) (xy 154.94 223.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e8e666f7-cfe8-4f84-98a2-70cc0feeb7cb")
 	)
 	(wire
 		(pts
@@ -39038,84 +38844,6 @@
 			(project "PSDB_Board"
 				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
 					(reference "J30")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:NetTie_2")
-		(at 162.56 223.52 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b4564906-8461-4b56-b220-d64c011240ac")
-		(property "Reference" "NT1"
-			(at 162.56 219.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Star_GND_Tie"
-			(at 162.56 227.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "NetTie:NetTie-2_SMD_Pad2.0mm"
-			(at 162.56 223.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 162.56 223.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 162.56 223.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f183c493-2022-40e6-943d-628c404d4cb2")
-		)
-		(pin "2"
-			(uuid "b56bd2dd-44cc-4698-bf22-09eae2db9286")
-		)
-		(instances
-			(project "PSDB_Board"
-				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
-					(reference "NT1")
 					(unit 1)
 				)
 			)

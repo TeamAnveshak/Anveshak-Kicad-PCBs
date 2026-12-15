@@ -17,9 +17,12 @@ The PSDB is the central power distribution, E-stop safety, overvoltage/reverse-p
 | **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M_BATT` (battery neg) → 2× parallel RPP `Q2`/`Q3` → `GND_M` |
 | **Compute / Architecture Path** | `ARCH_IN1` (XT90 Male) | **10 A** | **15 A** | `VDC` (via `Arch_Fuse` + `RL1`) | `GND_A` (battery neg) → RPP `Q1` → `GND` |
 
-### 1.2 Star-Point Grounding
-- Motor return current (`GND_M`) and Compute/Architecture return current (`GND`) remain on **separate copper return paths** back to their respective battery XT90 negative terminals (through their respective low-side RPP MOSFETs `Q2`/`Q3` and `Q1`).
-- They intersect at **one controlled star point** via a KiCad **`Device:NetTie_2`** (`NT1`) placed near the battery inputs. This gives the ADS1115 ADCs and ESP32-S3 a clean common reference without motor return noise crossing compute ground.
+### 1.2 Grounding Architecture & Net-Tie (`NT1`) Safety Analysis
+- Motor return (`GND_M`) and Compute/Architecture return (`GND`) remain on **separate copper return planes/paths** back to their respective battery XT90 negative terminals (`MOTOR_IN1-` via 2× parallel low-side RPP `Q2`/`Q3`, and `ARCH_IN1-` via low-side RPP `Q1`).
+- **Critical Engineering Observation (Why a `0 Ω` Net-Tie `NT1` downstream of separate low-side RPP MOSFETs is hazardous):**
+  - Tying `GND_M` and `GND` together via a `0 Ω` Net-Tie (`NT1`) *after* `Q2/Q3` and `Q1` creates a **parallel return path** between the 80A Motor domain and the 10A Compute domain.
+  - If both battery inputs share a common supply/bench source, chassis ground, or if the Motor return path (`Q2/Q3` or `MOTOR_IN1-`) opens under fault/high load, **30A–80A motor return current can divert through `NT1` into the 10A Compute `GND` plane and `Q1`**, risking trace/MOSFET thermal failure and severe ground bounce on the ESP32-S3 and ADS1115s.
+  - **Consequence & Design Rule:** Keep `GND_M` and `GND` **isolated on the PSDB** (omit `NT1` in final routing, or replace with a `≥10 kΩ` / isolated measurement scheme). Because motor-node `JST VH` CAN ports (`J21`, `J27`, `J39`, `J53`) carry `GND`, **use isolated CAN transceivers on motor-node buses** (or a single upstream star point *before* the RPP MOSFETs) so motor return current never bridges onto Compute `GND` off-board either. For `VMotor` ADC sensing without a `0 Ω` ground tie, use a differential/isolated divider or high-impedance Kelvin sense back to `GND_M_BATT`.
 
 ---
 
