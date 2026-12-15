@@ -14,11 +14,11 @@ The PSDB is the central power distribution, E-stop safety, overvoltage/reverse-p
 ### 1.1 Dual 6S Li-Ion Power Paths (22.2 V Nominal / 25.2 V Max)
 | Path | Input Connector | Continuous Current | Peak Current | Switched Bus Net | Return Ground Domain |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M_BATT` (battery neg) → 2× parallel RPP `Q2A`/`Q2B` → `GND_M` |
+| **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M_BATT` (battery neg) → 2× parallel RPP `Q2`/`Q3` → `GND_M` |
 | **Compute / Architecture Path** | `ARCH_IN1` (XT90 Male) | **10 A** | **15 A** | `VDC` (via `Arch_Fuse` + `RL1`) | `GND_A` (battery neg) → RPP `Q1` → `GND` |
 
 ### 1.2 Star-Point Grounding
-- Motor return current (`GND_M`) and Compute/Architecture return current (`GND`) remain on **separate copper return paths** back to their respective battery XT90 negative terminals (through their respective low-side RPP MOSFETs `Q2A`/`Q2B` and `Q1`).
+- Motor return current (`GND_M`) and Compute/Architecture return current (`GND`) remain on **separate copper return paths** back to their respective battery XT90 negative terminals (through their respective low-side RPP MOSFETs `Q2`/`Q3` and `Q1`).
 - They intersect at **one controlled star point** via a KiCad **`Device:NetTie_2`** (`NT1`) placed near the battery inputs. This gives the ADS1115 ADCs and ESP32-S3 a clean common reference without motor return noise crossing compute ground.
 
 ---
@@ -55,7 +55,7 @@ Every high-current PCB connector obeys a strict touch-safe gender rule, and **AL
   - **Part:** LANBOO `JD2912`, 80 A, 24 V DC coil, 4-pin (1NO), Common Style (flat back, no mounting tab).
   - **Body:** `26.7 × 26.7 mm` (`23.5 mm` height), 4× `6.3 × 0.8 mm` spade blades (slotted PTH pads: `6.8 × 1.3 mm` slot, `9.4 × 3.8 mm` copper).
   - **Pin Spacing:** Coil pins `86` (left) & `85` (right) are vertical blades spaced **16.8 mm** horizontally; load pins `30` (bottom, vertical blade) & `87` (top, horizontal blade) are spaced **17.9 mm** vertically.
-- Both relay coils (`RL1`, `RL2`) have dedicated flyback diodes (`D3`, `D4` — `1N4007`) across pins `85`–`86` for inductive kickback suppression.
+- Both relay coils (`RL1`, `RL2`) have dedicated flyback diodes (`D3`, `D4` — **`M7`**, 1A 1000V `D_SMA`) across pins `85`–`86` for inductive kickback suppression.
 
 ---
 
@@ -104,10 +104,10 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 ## 6. Telemetry, Monitoring & Replaceable Modules
 
 - **Replaceable Module Rule:** All dev boards and plug-in modules (**ESP32-S3-DevKitC**, **dual ADS1115**, **CAN transceivers**) are mounted on **female pin headers (`PinSocket_2.54mm`)** so damaged boards can be swapped in the field without desoldering.
-- **Microcontroller:** `U1` — `ESP32-S3-DevkitC-1` (`Anveshak_Symbols:ESP32-S3-DevkitC-1_sch` / `Anveshak_Footprints:ESP32-S3-DevkitC-1_pcb`, 44-pin `2×22`, 2.54 mm pitch) on female headers, powered from OVP-protected `+5.2V`. Its **on-board 3.3 V regulator supplies `+3.3V` to all on-board 3.3 V systems** (both ADS1115s, all 4 CAN transceivers, and the I2C temperature sensor), clamped by `D24` (`1N4729A` 3.6V Zener, DO-41).
-- **Dual ADS1115 I2C ADCs** (`J1` = `ADS1`, `J2` = `ADS2` on `PinSocket_1x10_P2.54mm_Vertical`, pinout: `VDD, GND, SCL, SDA, ADDR, ALRT, A0, A1, A2, A3`):
+- **Microcontroller:** `U1` — `ESP32-S3-DevkitC-1` (`Anveshak_Symbols:ESP32-S3-DevkitC-1_sch` / `Anveshak_Footprints:ESP32-S3-DevkitC-1_pcb`, 44-pin `2×22`, 2.54 mm pitch) on female headers, powered from OVP-protected `+5.2V`. Its **on-board 3.3 V regulator supplies `+3.3V` to all on-board 3.3 V systems** (both ADS1115s, all 4 CAN transceivers, and the I2C temperature sensor), clamped by `D24` (`BZT52C3V6` 3.6V Zener, `D_SOD-123`).
+- **Dual ADS1115 I2C ADCs** (`J1` = `ADS1`, `J2` = `ADS2` using `Anveshak_Symbols:ADS1115_module_sch` / `Anveshak_Footprints:ADS1115_module_pcb` 1×10 `2.54 mm` female header, pinout: `VDD, GND, SCL, SDA, ADDR, ALRT, A0, A1, A2, A3`):
   - Distinct I2C addresses via `ADDR` strapping: `ADS1` (`ADDR = GND` → `0x48`), `ADS2` (`ADDR = +3.3V` → `0x49`).
-  - Scaled resistor dividers with `100 nF` input capacitors (`C1–C8`) and `3.3 V` Zener clamps (`D1`, `D10–D16` — `1N4728A`, DO-41) monitoring **all 6 voltage rails** (keeping ADC input ≤ 3.3V at 25.2V max). Note: `C1–C8` are kept intentionally because ADS1115 breakout modules only decouple `VDD`, not `A0–A3`; behind `10k–100k` dividers, `100 nF` suppresses PWM/motor switching noise and supplies transient charge to the ADC's switched-capacitor sampling stage:
+  - Scaled resistor dividers with `100 nF` input capacitors (`C1–C8`) and `3.6 V` Zener clamps (`D1`, `D10–D16` — `BZT52C3V6`, `D_SOD-123`) monitoring **all 6 voltage rails** (keeping ADC input ≤ 3.3V at 25.2V max). Note: `C1–C8` are kept intentionally because ADS1115 breakout modules only decouple `VDD`, not `A0–A3`; behind `10k–100k` dividers, `100 nF` suppresses PWM/motor switching noise and supplies transient charge to the ADC's switched-capacitor sampling stage:
     1. Motor Battery (`VCC` / `VMotor`)
     2. Compute Battery (`VDC` / `VArch`)
     3. `+12V` rail (`VB12`)
@@ -121,26 +121,26 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 
 ## 7. Protection Architecture & Local Indian Sourcing
 
-> **BOM Sourcing Policy:** All discrete protection, power, and sensing parts are chosen for direct availability from local Indian electronics stores (**Robu.in**, **Sharvi Electronics**, **ElectronicSpices**, **Evelta**, **Hubtronics**, **Rytronics**), preferring THT packages where high-power SMD variants (e.g., `5.0SMDJ`, `>2A` 1206 fuses) are unavailable locally.
+> **BOM Sourcing Policy:** All discrete protection, power, and sensing parts carry explicit `MPN` and `Vendor_URL` fields in `PSDB_Board.kicad_sch` for direct availability from local Indian electronics stores (**Robu.in**, **ElectronicSpices**, **Evelta**, **Sharvi Electronics**), using compact SMD diodes (`D_SOD-123`, `D_SMA`, `D_SMC`) and 5×20 mm open fuse clips (`Anveshak_Footprints:Fuseholder_Clip-5x20mm_P5.08mm_Pair`).
 
 1. **Input Fusing (Both Paths):**
    - `J31` (`Motor_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **80 A** motor peak.
    - `J32` (`Arch_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **15 A** compute peak.
 2. **Low-Loss Reverse Polarity Protection (Both Paths):**
-   - Compute path (`Q1`): Low-side N-channel MOSFET (**`IRFB4110`**, 100V, 180A, ~3.7 mΩ typ, `TO-220-3_Vertical` THT) with Drain → `GND_A` (battery neg), Source → `GND` (system compute GND), `100 kΩ` Gate pull-up (`R29`) from `Varch24_Fused` + **10V Gate-Source Zener (`D2`, `1N4740A`, DO-41)**.
-   - Motor path (`Q2A`, `Q2B` parallel): **2× parallel** low-Rds(on) N-channel MOSFETs (**`IRFB4110`**, 100V, combined ~1.85 mΩ typ, `TO-220-3_Vertical` THT — unified SKU with `Q1`) with Drain → `GND_M_BATT` (battery neg), Source → `GND_M` (system motor GND), individual `15 Ω` gate resistors (`R33`, `R34`) + shared `47 kΩ` pull-up (`R30`) from `Vmotor24_fused` + shared **10V Gate-Source Zener (`D17`, `1N4740A`, DO-41)**.
-3. **No Battery-Input TVS & No Input Bulk Capacitance:**
-   - Battery-input TVS diodes (`D22`, `D23`) are **intentionally omitted** on `Vmotor24_fused` and `Varch24_Fused` per design review (battery packs provide low-impedance bus clamping; post-relay buck OVP protects downstream electronics).
+   - Compute path (`Q1`): Low-side N-channel MOSFET (**`IRFB4110`**, 100V, 180A, ~3.7 mΩ typ, `TO-220-3_Vertical` THT) with Drain → `GND_A` (battery neg), Source → `GND` (system compute GND), `100 kΩ` Gate pull-up (`R29`) from `Varch24_Fused` + **10V Gate-Source Zener (`D2`, `BZT52C10`, `Diode_SMD:D_SOD-123`)**.
+   - Motor path (`Q2`, `Q3` parallel): **2× parallel** low-Rds(on) N-channel MOSFETs (**`IRFB4110`**, 100V, combined ~1.85 mΩ typ, `TO-220-3_Vertical` THT — unified SKU with `Q1`) with Drain → `GND_M_BATT` (battery neg), Source → `GND_M` (system motor GND), individual `15 Ω` gate resistors (`R33`, `R34`) + shared `47 kΩ` pull-up (`R30`) from `Vmotor24_fused` + shared **10V Gate-Source Zener (`D17`, `BZT52C10`, `Diode_SMD:D_SOD-123`)**.
+3. **Post-Fuse 6S VBAT TVS Diodes & No Input Bulk Capacitance:**
+   - Unidirectional 1500W SMD TVS diodes (**`SMCJ28A`**, `Diode_SMD:D_SMC`, Slkor 28V `V_RWM > 25.2 V max`) placed **post-fuse** on both `Vmotor24_fused` (`D22` → `GND_M`) and `Varch24_Fused` (`D23` → `GND`).
    - **No bulk electrolytic capacitors on the 6S battery inputs (`V_Motor`, `V_Arch`, `VCC`, `VDC`):** The off-board DC-DC buck modules and motor drivers already include local bulk capacitance; omitting PSDB battery-input bulk caps prevents excessive inrush current spikes and relay contact arcing.
 4. **Fault-Tolerant Buck Output Overvoltage Protection (All 4 Regulated Rails):**
-   - Every regulated rail (`+5.2V`, `+12V`, `+5V`, `+V_Random`) uses a **Fused TVS Crowbar** built from locally available **5×20 mm PCB-mount fuse holders/clips + fast-blow glass fuses** (`Fuseholder_Clip-5x20mm`) and **1500 W DO-201AD axial THT TVS diodes** (`D_DO-201AD_P15.24mm_Horizontal`) capable of surviving surge energy to clear the fuse if an untuned buck passes 25.2 V (no bare unfused shunt Zeners):
-     - `+5.2V`: `F1` (**10 A** 5×20 mm fast glass fuse) + `D18` (**`1.5KE6.8A`**, `V_BR = 6.45–7.14 V`, `I_pp = 143 A`)
-     - `+12V`: `F2` (**10 A** 5×20 mm fast glass fuse) + `D19` (**`1.5KE15A`**, `V_RWM = 12.8 V`, `V_BR = 14.3–15.8 V`, `I_pp = 71 A`)
-     - `+5V`: `F3` (**10 A** 5×20 mm fast glass fuse) + `D20` (**`1.5KE6.8A`**)
-     - `+V_Random`: `F4` (**7.5 A** 5×20 mm fast glass fuse) + `D21` (**`1.5KE18A`**, `V_RWM = 15.3 V`, `V_BR = 17.1–18.9 V`)
+   - Every regulated rail (`+5.2V`, `+12V`, `+5V`, `+V_Random`) uses a **Fused TVS Crowbar** built from **5×20 mm Eaton Bussmann fast-acting glass fuses** mounted in **2× `5.08 mm` open PCB fuse clips (`R260424`, `Anveshak_Footprints:Fuseholder_Clip-5x20mm_P5.08mm_Pair`)** and **1500 W `D_SMC` unidirectional TVS diodes** capable of surviving surge energy to clear the fuse if an untuned buck passes 25.2 V (no bare unfused shunt Zeners):
+     - `+5.2V`: `F1` (**`S500-10-R`**, 10 A 250V fast) + `D18` (**`SMCJ6.0A`**, 6.0V 1500W `D_SMC`)
+     - `+12V`: `F2` (**`S500-10-R`**, 10 A 250V fast) + `D19` (**`SMCJ12A`**, 12V 1500W `D_SMC`)
+     - `+5V`: `F3` (**`S500-10-R`**, 10 A 250V fast) + `D20` (**`SMCJ6.0A`**, 6.0V 1500W `D_SMC`)
+     - `+V_Random`: `F4` (**`S500-6.3-R`**, 6.3 A 250V fast) + `D21` (**`SMCJ15A`**, 15V 1500W `D_SMC`)
 5. **Logic & Telemetry Protection:**
-   - **`+3.3V` Bus Clamp (`D24`):** **`1N4729A`** (`3.6 V` 1 W Zener, DO-41) across `+3.3V` → `GND` (zero leakage at 3.30 V; protects ESP32-S3, ADS1115s, LM75A, and `3.3 V` expansion headers against transient spikes). Note: ESP32-S3's `5 V` input is already covered by `+5.2V` OVP (`F1`+`D18`).
-   - **ADS1115 Analog Inputs (`D1`, `D10–D16`):** **`1N4728A`** (`3.3 V` 1 W Zener, DO-41) + **`100 nF`** (`C1–C8`) on all 8 divider outputs to protect ADS1115 inputs (`VDD + 0.3 V = 3.6 V` abs max).
+   - **`+3.3V` Bus Clamp (`D24`):** **`BZT52C3V6`** (`3.6 V` 500 mW Zener, `Diode_SMD:D_SOD-123`) across `+3.3V` → `GND` (protects ESP32-S3, ADS1115s, LM75A, and `3.3 V` expansion headers against transient spikes). Note: ESP32-S3's `5 V` input is already covered by `+5.2V` OVP (`F1`+`D18`).
+   - **ADS1115 Analog Inputs (`D1`, `D10–D16`):** **`BZT52C3V6`** (`3.6 V` 500 mW Zener, `Diode_SMD:D_SOD-123`) + **`100 nF`** (`C1–C8`) on all 8 divider outputs to protect ADS1115 inputs (`VDD + 0.3 V = 3.6 V` abs max).
 
 ---
 
@@ -193,5 +193,5 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
 | **XT90 Male Vertical** | `XT90_male_vert_sch` | `XT90_male_vert_pcb` | `XT90_male_vert_3d.step` |
 | **XT90 Female Vertical** | `XT90_female_vert_sch` | `XT90_female_vert_pcb` | *(user-supplied)* |
 | **MAXI Fuse Holder** | `Keystone_3555_2_FuseHolder_sch` | `Keystone_3555_2_FuseHolder_pcb` | `Keystone_3555_2_FuseHolder_3d.stp` |
-| **ADS1115 16-bit ADC** | `ADS1115_Module_sch` | `Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Vertical` | *(standard)* |
+| **ADS1115 16-bit ADC** | `ADS1115_module_sch` | `ADS1115_module_pcb` | `ADS1115_module_3d.step` |
 | **JST VH 4-pin Motor CAN** | `Connector:Conn_01x04_Pin` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical_3d.stp` |
