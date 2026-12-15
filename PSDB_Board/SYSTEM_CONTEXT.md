@@ -1,0 +1,197 @@
+# PSDB (Power and Signal Distribution Board) — System Context
+
+> **Branch:** `nithin` (never commit experimental/redesign changes directly to `main`)  
+> **Project:** Mars Rover Prototype — Modular Power & Signal Distribution Board (`PSDB_Board`)  
+> **CAD Tool:** KiCad 10.0  
+> **Board Stackup Target:** Strictly **2-layer, 2 oz copper** (70 µm outer copper), FR-4, 1.6 mm nominal thickness.
+
+---
+
+## 1. High-Level Architecture
+
+The PSDB is the central power distribution, E-stop safety, overvoltage/reverse-polarity protection, dual-CAN signal routing, and rail-telemetry hub for the Mars rover prototype.
+
+### 1.1 Dual 6S Li-Ion Power Paths (22.2 V Nominal / 25.2 V Max)
+| Path | Input Connector | Continuous Current | Peak Current | Switched Bus Net | Return Ground Domain |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M_BATT` (battery neg) → 2× parallel RPP `Q2A`/`Q2B` → `GND_M` |
+| **Compute / Architecture Path** | `ARCH_IN1` (XT90 Male) | **10 A** | **15 A** | `VDC` (via `Arch_Fuse` + `RL1`) | `GND_A` (battery neg) → RPP `Q1` → `GND` |
+
+### 1.2 Star-Point Grounding
+- Motor return current (`GND_M`) and Compute/Architecture return current (`GND`) remain on **separate copper return paths** back to their respective battery XT90 negative terminals (through their respective low-side RPP MOSFETs `Q2A`/`Q2B` and `Q1`).
+- They intersect at **one controlled star point** via a KiCad **`Device:NetTie_2`** (`NT1`) placed near the battery inputs. This gives the ADS1115 ADCs and ESP32-S3 a clean common reference without motor return noise crossing compute ground.
+
+---
+
+## 2. Touch-Safe Connector Gender Convention (Strict)
+
+Every high-current PCB connector obeys a strict touch-safe gender rule, and **ALL XT60 and XT90 connectors on the board are vertical PCB-mount** (XT60 7.20 mm pitch, XT90 10.0 mm pitch, ≥ 5 mm housing clearance):
+- **Exact Current PSDB XT60 / XT90 Connector Inventory (48 total: 2× XT90M, 3× XT60M, 43× XT60F [42 active + 1 DNP]):**
+- **LIVE (sourcing voltage when unplugged) → FEMALE (recessed socket, `Anveshak_Footprints:XT60_female_vert_pcb`, `P = POS`, `N = NEG`):**
+  - Motor power outputs (`VCC` / `GND_M`): **24× XT60 Female** (`W1–W6`, `WB1–WB6`, `A1–A7`, `AB1–AB2`, `Daisy1`, `Extra1`, `Microtek1`).
+  - Regulated & switched compute power outputs:
+    - `+5.2V`: **4× XT60 Female** (`J18`, `J19`, `J20`, `J38`)
+    - `+12V`: **3× XT60 Female** (`J22`, `J23`, `J37` — Orin Nano, MikroTik router, spare)
+    - `+5V`: **3× XT60 Female** (`J24`, `J25`, `J26`)
+    - `+V_Random` (Extra XL4015 rail): **2× XT60 Female** (`J50`, `J51`)
+    - `VDC` (Compute 24V aux): **1× XT60 Female** (`Microtek2`)
+  - Off-board 300W buck input feeds (`VDC`): **3× XT60 Female** (`J12`, `J14`, `J16`).
+  - External E-stop ports (`J29` = `KS_ALL`, `J30` = `KS_MOT`): **2× XT60 Female** (live 6S supply out to external NC E-stop switches).
+  - Legacy RPP bypass (unpopulated DNP): **1× XT60 Female** (`J52`, `dnp yes`).
+- **DEAD (receiving voltage, unenergized when unplugged) → MALE (exposed pins, `Anveshak_Footprints:XT90_male_vert_pcb` / `XT60_male_vert_pcb`):**
+  - Both 6S battery inputs (`MOTOR_IN1`, `ARCH_IN1`): **2× vertical XT90 Male** (`2 = POS`, `1 = NEG`).
+  - Off-board 300W buck output returns (`J13` `+5.2V`, `J15` `+12V`, `J17` `+5V`): **3× vertical XT60 Male** (`P = POS`, `N = NEG`).
+
+---
+
+## 3. Dual E-Stop Relay Architecture
+
+| E-Stop | Input Connector | Relay | Behavior |
+| :--- | :--- | :--- | :--- |
+| **KILLALL** | `J29` (`KS_ALL`, vertical XT60 Female) | `RL1` (**LANBOO `JD2912`** 80A, 24V DC coil, 4-pin 1NO, Common Style) | Cuts power to **BOTH** Compute (`VDC`) and Motor (`VCC`) paths. Because `KS_MOT` coil supply is fed from `VDC`, opening `KS_ALL` drops `RL1` and automatically de-energizes `RL2`. |
+| **MOTOR** | `J30` (`KS_MOT`, vertical XT60 Female) | `RL2` (**LANBOO `JD2912`** 80A, 24V DC coil, 4-pin 1NO, Common Style) | Cuts power to the **Motor path (`VCC`) only**; Compute (`VDC` and all regulated rails) stays alive. |
+
+- **Relay Mechanical & Footprint Spec (`Anveshak_Footprints:JD2912_Relay_pcb`):**
+  - **Part:** LANBOO `JD2912`, 80 A, 24 V DC coil, 4-pin (1NO), Common Style (flat back, no mounting tab).
+  - **Body:** `26.7 × 26.7 mm` (`23.5 mm` height), 4× `6.3 × 0.8 mm` spade blades (slotted PTH pads: `6.8 × 1.3 mm` slot, `9.4 × 3.8 mm` copper).
+  - **Pin Spacing:** Coil pins `86` (left) & `85` (right) are vertical blades spaced **16.8 mm** horizontally; load pins `30` (bottom, vertical blade) & `87` (top, horizontal blade) are spaced **17.9 mm** vertically.
+- Both relay coils (`RL1`, `RL2`) have dedicated flyback diodes (`D3`, `D4` — `1N4007`) across pins `85`–`86` for inductive kickback suppression.
+
+---
+
+## 4. Regulated Power Rails & Vertical Buck Stacking
+
+All regulated rails are fed from the Compute switched bus (`VDC`):
+
+| Rail | Target Voltage | Continuous / Peak Current | Implementation |
+| :--- | :--- | :--- | :--- |
+| **5.2V Rail** | `+5.2V` | 5 A cont | Off-board 300W 20A DC-DC buck module (`J12` XT60F in, `J13` XT60M out) |
+| **12V Rail** | `+12V` | 6 A cont | Off-board 300W 20A DC-DC buck module (`J14` XT60F in, `J15` XT60M out) |
+| **5V Rail** | `+5V` | 5 A cont | Off-board 300W 20A DC-DC buck module (`J16` XT60F in, `J17` XT60M out) |
+| **Extra Rail** | `+V_Random` (Adj.) | 4 A cont / 5 A max | On-board header/pad-mounted **XL4015** buck module (`U2`, 4-pad footprint) |
+
+### Nested Vertical Stacking & Exact Module Dimensions
+- **300W 20A Buck Stack (`Anveshak_Footprints:BigBuck_Mount_pcb`):**
+  - 4× M3 (`3.0 mm`) NPTH mounting holes, **39.0 mm × 53.0 mm** center-to-center spacing, **2.286 mm** copper keep-out around each hole.
+  - Uses 4 per-hole `F.CrtYd` circles (no solid central courtyard rectangle) so the XL4015 nests cleanly underneath with 0 courtyard-overlap DRC errors.
+- **XL4015 5A Buck (`Anveshak_Footprints:XL4015_Module_pcb`):**
+  - 4× THT pads, center-to-center pitch **49.0 mm (X/long) × 20.0 mm (Y/short)**, outline **54.0 × 24.0 mm** (matched to `XL4015_Module_3d.step`).
+  - Corner pinout (top view): **Pad 1 = IN+**, **Pad 2 = IN-**, **Pad 3 = OUT+**, **Pad 4 = OUT-**.
+  - Positioned centered underneath the elevated 300W buck stack (between its 4 corner mounting holes) so the first spacer clears the XL4015 vertically.
+
+---
+
+## 5. Dual-Channel CAN Bus & Signal Distribution
+
+- **Two independent CAN buses:** `CAN0` (`CANH`, `CANL`) and `CAN1` (`CANH2`, `CANL2`).
+- **Termination:** **120 Ω bus termination resistors are integrated inside the `CAN_Module` transceiver boards themselves** — no separate on-PSDB termination resistors or jumpers are placed.
+- **4× On-Board CAN Transceiver Slots** (`Anveshak_Symbols:CAN_Module_sch` / `Anveshak_Footprints:CAN_Module_pcb`, using two bottom-side 2.54 mm female headers spaced **20.0 mm** apart in X: 5-pin at `X = -10.5 mm, Y = +5.08 mm` / pads 1–5; 2-pin at `X = +9.5 mm, Y = +1.0 mm` / pads 6–7):
+  - **5-pin input header (Pads 1–5):** `Pin 1 = TXD`, `Pin 2 = RXD`, `Pin 3 = +5.2V (or +5V)`, `Pin 4 = +3.3V`, `Pin 5 = GND`.
+  - **2-pin CAN bus header (Pads 6–7):** `Pad 6 (Pin 1) = CANL`, `Pad 7 (Pin 2) = CANH`.
+  1. `U5` (`ORIN_CAN0`, Jetson Orin Nano ↔ `CAN0`)
+  2. `U6` (`ORIN_CAN1`, Jetson Orin Nano ↔ `CAN1`)
+  3. `U7` (`S3_CAN0`, ESP32-S3 ↔ `CAN0`)
+  4. `U4` (`S3_CAN1`, ESP32-S3 ↔ `CAN1`)
+- **4× SBC CAN Ports** — `Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical`:
+  - `J10` (`ORIN1 IN`, CAN0) & `J11` (`ORIN2 IN`, CAN1): **3.3V logic TX, RX, GND** to Orin's on-board transceivers (no 3.3V power pin; Orin powered via 12V).
+  - `J28` (`RPI 0`, CAN0) & `J9` (`RPI 1`, CAN1): **Differential CANH, CANL, GND** to RPi CAN HAT (no 3.3V power pin; RPi powered via 5V).
+- **4× Motor-Node CAN Distribution Ports** — `Connector_JST:JST_VH_B4P-VH_1x04_P3.96mm_Vertical`:
+  - 2 ports on `CAN0` (`J21`, `J39`) and 2 ports on `CAN1` (`J27`, `J53`).
+  - **Strict Pinout Order:** `Pin 1 = +5V`, `Pin 2 = GND`, `Pin 3 = CANH`, `Pin 4 = CANL`.
+
+---
+
+## 6. Telemetry, Monitoring & Replaceable Modules
+
+- **Replaceable Module Rule:** All dev boards and plug-in modules (**ESP32-S3-DevKitC**, **dual ADS1115**, **CAN transceivers**) are mounted on **female pin headers (`PinSocket_2.54mm`)** so damaged boards can be swapped in the field without desoldering.
+- **Microcontroller:** `U1` — `ESP32-S3-DevkitC-1` (`Anveshak_Symbols:ESP32-S3-DevkitC-1_sch` / `Anveshak_Footprints:ESP32-S3-DevkitC-1_pcb`, 44-pin `2×22`, 2.54 mm pitch) on female headers, powered from OVP-protected `+5.2V`. Its **on-board 3.3 V regulator supplies `+3.3V` to all on-board 3.3 V systems** (both ADS1115s, all 4 CAN transceivers, and the I2C temperature sensor), clamped by `D24` (`1N4729A` 3.6V Zener, DO-41).
+- **Dual ADS1115 I2C ADCs** (`J1` = `ADS1`, `J2` = `ADS2` on `PinSocket_1x10_P2.54mm_Vertical`, pinout: `VDD, GND, SCL, SDA, ADDR, ALRT, A0, A1, A2, A3`):
+  - Distinct I2C addresses via `ADDR` strapping: `ADS1` (`ADDR = GND` → `0x48`), `ADS2` (`ADDR = +3.3V` → `0x49`).
+  - Scaled resistor dividers with `100 nF` input capacitors (`C1–C8`) and `3.3 V` Zener clamps (`D1`, `D10–D16` — `1N4728A`, DO-41) monitoring **all 6 voltage rails** (keeping ADC input ≤ 3.3V at 25.2V max). Note: `C1–C8` are kept intentionally because ADS1115 breakout modules only decouple `VDD`, not `A0–A3`; behind `10k–100k` dividers, `100 nF` suppresses PWM/motor switching noise and supplies transient charge to the ADC's switched-capacitor sampling stage:
+    1. Motor Battery (`VCC` / `VMotor`)
+    2. Compute Battery (`VDC` / `VArch`)
+    3. `+12V` rail (`VB12`)
+    4. `+5.2V` rail (`VB5.2`)
+    5. `+5V` rail (`VB5`)
+    6. Extra XL4015 rail (`+V_Random` / `Vextrabuck`)
+- **On-Board I2C PCB Temperature Sensor (`U3`):**
+  - **`LM75A`** (`SOIC-8`, address **`0x4A`**, non-conflicting with `0x48`/`0x49`) on the ESP32-S3 `SDA`/`SCL` bus, placed near the high-current motor/power zone with local `100 nF` decoupling (`C9`).
+
+---
+
+## 7. Protection Architecture & Local Indian Sourcing
+
+> **BOM Sourcing Policy:** All discrete protection, power, and sensing parts are chosen for direct availability from local Indian electronics stores (**Robu.in**, **Sharvi Electronics**, **ElectronicSpices**, **Evelta**, **Hubtronics**, **Rytronics**), preferring THT packages where high-power SMD variants (e.g., `5.0SMDJ`, `>2A` 1206 fuses) are unavailable locally.
+
+1. **Input Fusing (Both Paths):**
+   - `J31` (`Motor_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **80 A** motor peak.
+   - `J32` (`Arch_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **15 A** compute peak.
+2. **Low-Loss Reverse Polarity Protection (Both Paths):**
+   - Compute path (`Q1`): Low-side N-channel MOSFET (**`IRFB4110`**, 100V, 180A, ~3.7 mΩ typ, `TO-220-3_Vertical` THT) with Drain → `GND_A` (battery neg), Source → `GND` (system compute GND), `100 kΩ` Gate pull-up (`R29`) from `Varch24_Fused` + **10V Gate-Source Zener (`D2`, `1N4740A`, DO-41)**.
+   - Motor path (`Q2A`, `Q2B` parallel): **2× parallel** low-Rds(on) N-channel MOSFETs (**`IRFB4110`**, 100V, combined ~1.85 mΩ typ, `TO-220-3_Vertical` THT — unified SKU with `Q1`) with Drain → `GND_M_BATT` (battery neg), Source → `GND_M` (system motor GND), individual `15 Ω` gate resistors (`R33`, `R34`) + shared `47 kΩ` pull-up (`R30`) from `Vmotor24_fused` + shared **10V Gate-Source Zener (`D17`, `1N4740A`, DO-41)**.
+3. **No Battery-Input TVS & No Input Bulk Capacitance:**
+   - Battery-input TVS diodes (`D22`, `D23`) are **intentionally omitted** on `Vmotor24_fused` and `Varch24_Fused` per design review (battery packs provide low-impedance bus clamping; post-relay buck OVP protects downstream electronics).
+   - **No bulk electrolytic capacitors on the 6S battery inputs (`V_Motor`, `V_Arch`, `VCC`, `VDC`):** The off-board DC-DC buck modules and motor drivers already include local bulk capacitance; omitting PSDB battery-input bulk caps prevents excessive inrush current spikes and relay contact arcing.
+4. **Fault-Tolerant Buck Output Overvoltage Protection (All 4 Regulated Rails):**
+   - Every regulated rail (`+5.2V`, `+12V`, `+5V`, `+V_Random`) uses a **Fused TVS Crowbar** built from locally available **5×20 mm PCB-mount fuse holders/clips + fast-blow glass fuses** (`Fuseholder_Clip-5x20mm`) and **1500 W DO-201AD axial THT TVS diodes** (`D_DO-201AD_P15.24mm_Horizontal`) capable of surviving surge energy to clear the fuse if an untuned buck passes 25.2 V (no bare unfused shunt Zeners):
+     - `+5.2V`: `F1` (**10 A** 5×20 mm fast glass fuse) + `D18` (**`1.5KE6.8A`**, `V_BR = 6.45–7.14 V`, `I_pp = 143 A`)
+     - `+12V`: `F2` (**10 A** 5×20 mm fast glass fuse) + `D19` (**`1.5KE15A`**, `V_RWM = 12.8 V`, `V_BR = 14.3–15.8 V`, `I_pp = 71 A`)
+     - `+5V`: `F3` (**10 A** 5×20 mm fast glass fuse) + `D20` (**`1.5KE6.8A`**)
+     - `+V_Random`: `F4` (**7.5 A** 5×20 mm fast glass fuse) + `D21` (**`1.5KE18A`**, `V_RWM = 15.3 V`, `V_BR = 17.1–18.9 V`)
+5. **Logic & Telemetry Protection:**
+   - **`+3.3V` Bus Clamp (`D24`):** **`1N4729A`** (`3.6 V` 1 W Zener, DO-41) across `+3.3V` → `GND` (zero leakage at 3.30 V; protects ESP32-S3, ADS1115s, LM75A, and `3.3 V` expansion headers against transient spikes). Note: ESP32-S3's `5 V` input is already covered by `+5.2V` OVP (`F1`+`D18`).
+   - **ADS1115 Analog Inputs (`D1`, `D10–D16`):** **`1N4728A`** (`3.3 V` 1 W Zener, DO-41) + **`100 nF`** (`C1–C8`) on all 8 divider outputs to protect ADS1115 inputs (`VDD + 0.3 V = 3.6 V` abs max).
+
+---
+
+## 8. Mechanical & Manufacturing DRC Rules
+
+### 8.1 Mechanical Constraints
+- **Board Outline:** Strictly `< 180 mm × 180 mm` with **rounded corner arcs** on `Edge.Cuts`.
+- **Mounting Holes:** **4× M3 mounting holes** at the four corners.
+- **Ergonomics:** ≥ 5 mm physical clearance between adjacent XT60 housings for finger/tool access; clear silkscreen port, rail, E-stop, CAN0/CAN1, and polarity labels.
+
+### 8.2 Combined Manufacturer DRC Rules (Lion Circuits + PCB Power — 2-Layer, 2 oz Cu)
+Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
+
+| Parameter | Enforced Rule | Notes |
+| :--- | :--- | :--- |
+| **Default & Min Track Width** | **0.254 mm (10 mil)** | Enforced across entire board |
+| **Min Trace / Pour Clearance** | **0.254 mm (10 mil)** | Default netclass & board rule |
+| **6S High-Current Clearance (IPC-2221)** | **≥ 0.50 mm** (25.2 V external coated/uncoated margin) | Applied to 6S battery / motor / compute HV nets via `.kicad_dru` |
+| **Min Drill Diameter** | **0.30 mm** | PTH & via drills |
+| **Min Annular Ring** | **0.152 mm** | Min via diameter **0.61 mm** (`0.30 + 2 × 0.155`) |
+| **Min Copper-to-Edge Clearance** | **0.30 mm** (0.50 mm preferred) | Board outline clearance |
+| **Min Solder Mask Bridge** | **0.12 mm** | Between adjacent SMD pads |
+| **Min Silkscreen Line Width / Height** | **0.152 mm / 1.00 mm** | Legible fab silkscreen |
+| **Copper Pour Hygiene** | Remove dead/isolated copper islands; dense IPC-2152 thermal/current via stitching between `F.Cu` and `B.Cu` on high-current nets. |
+
+---
+
+## 9. Revision Log
+
+- **Baseline (`main`):** 239.6 × 198.7 mm, 2-layer 2 oz, single compute-side RPP (`Q1`), no motor RPP, no star-ground Net-Tie, no post-fuse TVS, no buck OVP, 3 CAN transceiver slots, 3 JST VH ports (Pin 1 tied to `+5.2V`), no I2C temp sensor, `+V_Random` on JST XH, 0.2 mm DRC rules.
+- **Rev 2 (`nithin` branch — in progress):**
+  - Added `SYSTEM_CONTEXT.md`.
+  - Configured Lion Circuits + PCB Power + IPC-2221 6S DRC rules in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`.
+  - Upgraded `PSDB_Board.kicad_sch` into 9 clean boxed blocks with inline review comments, Indian-store verified components (`IRFB4110` TO-220 THT RPP MOSFETs on both Compute and 2× parallel Motor paths + `1N4740A` DO-41 10V gate Zeners; 5×20 mm PCB fuse holders + `1.5KE6.8A`/`1.5KE15A`/`1.5KE18A` 1500W DO-201AD OVP TVS diodes; `1N4728A` 3.3V ADC clamp Zeners; `D24` `1N4729A` 3.6V `+3.3V` rail clamp; `LM75A` SOIC-8 temp sensor @ `0x4A`), star-ground `NetTie_2`, battery-input TVS (`D22`/`D23`) & input bulk caps intentionally omitted, 4 unified `CAN_Module_sch` slots (built-in 120 Ω termination on modules), 4th JST VH port (all 4 on `+5V`), 2× XT60F on `+V_Random`, 4× M3 mounting holes + 300W buck stack mounting symbol, upright power symbols, and 0 ERC errors.
+  - *PCB (`PSDB_Board.kicad_pcb`) intentionally left untouched pending layout phase.*
+
+---
+
+## 10. Custom Library Asset Manifest (`Anveshak-Kicad-Libraries`, branch `nithin`)
+
+| Component | Symbol (`Anveshak_Symbols`) | Footprint (`Anveshak_Footprints`) | 3D Model (`3dmodels/Anveshak.3dshapes/`) |
+| :--- | :--- | :--- | :--- |
+| **ESP32-S3-DevKitC-1** | `ESP32-S3-DevkitC-1_sch` | `ESP32-S3-DevkitC-1_pcb` | `ESP32-S3-DevkitC-1_3d.step` |
+| **CAN Transceiver Module** | `CAN_Module_sch` | `CAN_Module_pcb` | `CAN_Module_3d.step` |
+| **LANBOO JD2912 80A Relay** | `JD2912_Relay_sch` | `JD2912_Relay_pcb` | *(optional)* |
+| **300W 20A Buck Mount** | `BigBuck_Mount_sch` | `BigBuck_Mount_pcb` | `BigBuck_Mount_3d.step` |
+| **XL4015 5A Buck Module** | `XL4015_Module_sch` | `XL4015_Module_pcb` | `XL4015_Module_3d.step` |
+| **XT60 Male Vertical** | `XT60_male_vert_sch` | `XT60_male_vert_pcb` | `XT60_male_vert_3d.step` |
+| **XT60 Female Vertical** | `XT60_female_vert_sch` | `XT60_female_vert_pcb` | `XT60_female_vert_3d.step` |
+| **XT90 Male Vertical** | `XT90_male_vert_sch` | `XT90_male_vert_pcb` | `XT90_male_vert_3d.step` |
+| **XT90 Female Vertical** | `XT90_female_vert_sch` | `XT90_female_vert_pcb` | *(user-supplied)* |
+| **MAXI Fuse Holder** | `Keystone_3555_2_FuseHolder_sch` | `Keystone_3555_2_FuseHolder_pcb` | `Keystone_3555_2_FuseHolder_3d.stp` |
+| **ADS1115 16-bit ADC** | `ADS1115_Module_sch` | `Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Vertical` | *(standard)* |
+| **JST VH 4-pin Motor CAN** | `Connector:Conn_01x04_Pin` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical_3d.stp` |

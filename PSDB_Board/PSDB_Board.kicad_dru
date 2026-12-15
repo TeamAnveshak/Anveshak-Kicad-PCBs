@@ -1,0 +1,42 @@
+(version 1)
+
+# Combined Lion Circuits + PCB Power (2-layer, 2 oz copper) + IPC-2221 6S Rules
+# Board default min track/clearance = 0.254 mm (10 mil)
+
+(rule "Min_Track_Width_10mil"
+  (constraint track_width (min 0.254mm))
+)
+
+(rule "Min_Clearance_10mil"
+  (constraint clearance (min 0.254mm))
+)
+
+(rule "Min_Drill_and_Via_Annular"
+  (constraint hole_size (min 0.30mm))
+  (constraint annular_width (min 0.152mm))
+  (constraint via_diameter (min 0.61mm))
+)
+
+(rule "Min_Copper_To_Edge"
+  (constraint edge_clearance (min 0.30mm))
+)
+
+(rule "Min_Solder_Mask_Bridge"
+  (constraint solder_mask_bridge (min 0.12mm))
+)
+
+(rule "Min_Silkscreen"
+  (constraint text_thickness (min 0.152mm))
+  (constraint text_height (min 1.00mm))
+)
+
+# IPC-2221 creepage/clearance margin for 6S Li-Ion (25.2 V max) high-current rails
+(rule "IPC2221_6S_HV_Clearance"
+  (condition "A.NetClass == 'HV_6S_Power' || A.NetName == 'V_Motor' || A.NetName == 'Vmotor24_fused' || A.NetName == 'VCC' || A.NetName == 'V_Arch' || A.NetName == 'Varch24_Fused' || A.NetName == 'VDC'")
+  (constraint clearance (min 0.50mm))
+)
+
+# Enforce no isolated/dead copper islands and courtyard hygiene
+(rule "Silk_To_Mask"
+  (constraint silk_clearance (min 0.15mm))
+)
