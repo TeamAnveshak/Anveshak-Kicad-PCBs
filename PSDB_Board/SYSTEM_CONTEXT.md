@@ -86,21 +86,21 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 
 ## 5. Dual-Channel CAN Bus & Signal Distribution
 
-- **Two independent CAN buses:** `CAN0` (`CAN0+` = CANH, `CAN0-` = CANL) and `CAN1` (`CAN1+` = CANH, `CAN1-` = CANL).
+- **Two independent CAN buses:** `CAN0` (`CANH`, `CANL`) and `CAN1` (`CANH2`, `CANL2`).
 - **Termination:** **120 Ω bus termination resistors are integrated inside the `CAN_Module` transceiver boards themselves** — no separate on-PSDB termination resistors or jumpers are placed.
 - **4× On-Board CAN Transceiver Slots** (`Anveshak_Symbols:CAN_Module_sch` / `Anveshak_Footprints:CAN_Module_pcb`, using two bottom-side 2.54 mm female headers spaced **20.0 mm** apart in X: 5-pin at `X = -10.5 mm, Y = +5.08 mm` / pads 1–5; 2-pin at `X = +9.5 mm, Y = +1.0 mm` / pads 6–7):
   - **5-pin input header (Pads 1–5):** `Pin 1 = TXD`, `Pin 2 = RXD`, `Pin 3 = +5.2V (or +5V)`, `Pin 4 = +3.3V`, `Pin 5 = GND`.
-  - **2-pin CAN bus header (Pads 6–7):** `Pad 6 (Pin 1) = CANL (CAN0-/CAN1-)`, `Pad 7 (Pin 2) = CANH (CAN0+/CAN1+)`.
+  - **2-pin CAN bus header (Pads 6–7):** `Pad 6 (Pin 1) = CANL`, `Pad 7 (Pin 2) = CANH`.
   1. `U5` (`ORIN_CAN0`, Jetson Orin Nano ↔ `CAN0`)
   2. `U6` (`ORIN_CAN1`, Jetson Orin Nano ↔ `CAN1`)
   3. `U7` (`S3_CAN0`, ESP32-S3 ↔ `CAN0`)
   4. `U4` (`S3_CAN1`, ESP32-S3 ↔ `CAN1`)
 - **4× SBC CAN Ports** — `Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical`:
   - `J10` (`ORIN1 IN`, CAN0) & `J11` (`ORIN2 IN`, CAN1): **3.3V logic TX, RX, GND** to Orin's on-board transceivers (no 3.3V power pin; Orin powered via 12V).
-  - `J28` (`RPI 0`, CAN0) & `J9` (`RPI 1`, CAN1): **Differential `CAN0+/CAN0-` (`CAN1+/CAN1-`), GND** to RPi CAN HAT (no 3.3V power pin; RPi powered via 5V).
+  - `J28` (`RPI 0`, CAN0) & `J9` (`RPI 1`, CAN1): **Differential CANH, CANL, GND** to RPi CAN HAT (no 3.3V power pin; RPi powered via 5V).
 - **4× Motor-Node CAN Distribution Ports** — `Connector_JST:JST_VH_B4P-VH_1x04_P3.96mm_Vertical`:
   - 2 ports on `CAN0` (`J21`, `J39`) and 2 ports on `CAN1` (`J27`, `J53`).
-  - **Strict Pinout Order:** `Pin 1 = +5V`, `Pin 2 = GND`, `Pin 3 = CANH (CAN0+/CAN1+)`, `Pin 4 = CANL (CAN0-/CAN1-)`.
+  - **Strict Pinout Order:** `Pin 1 = +5V`, `Pin 2 = GND`, `Pin 3 = CANH`, `Pin 4 = CANL`.
 
 ---
 
@@ -178,7 +178,7 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
   - Added `SYSTEM_CONTEXT.md`.
   - Configured Lion Circuits + PCB Power + IPC-2221 6S DRC rules in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`.
   - Upgraded `PSDB_Board.kicad_sch` into 9 clean boxed blocks with inline review comments, Indian-store verified components (`IRFB4110` TO-220 THT RPP MOSFETs on both Compute and 2× parallel Motor paths + `1N4740A` DO-41 10V gate Zeners; 5×20 mm PCB fuse holders + `1.5KE6.8A`/`1.5KE15A`/`1.5KE18A` 1500W DO-201AD OVP TVS diodes; `1N4728A` 3.3V ADC clamp Zeners; `D24` `1N4729A` 3.6V `+3.3V` rail clamp; `LM75A` SOIC-8 temp sensor @ `0x4A`), star-ground `NetTie_2`, battery-input TVS (`D22`/`D23`) & input bulk caps intentionally omitted, 4 unified `CAN_Module_sch` slots (built-in 120 Ω termination on modules), 4th JST VH port (all 4 on `+5V`), 2× XT60F on `+V_Random`, 4× M3 mounting holes + 300W buck stack mounting symbol, upright power symbols, and 0 ERC errors.
-  - *PCB (`PSDB_Board.kicad_pcb`) intentionally left untouched pending layout phase.*
+  - Updated `PSDB_Board.kicad_pcb` copper planes (`29` zones across `F.Cu`/`B.Cu`) and `620` stitching vias (`0.90 mm` pad / `0.50 mm` drill); removed experimental auto-routed tracks/vias from `ce46d52` cleanly for manual routing (`0` copper/via DRC errors).
 
 ---
 
@@ -198,3 +198,39 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
 | **MAXI Fuse Holder** | `Keystone_3555_2_FuseHolder_sch` | `Keystone_3555_2_FuseHolder_pcb` | `Keystone_3555_2_FuseHolder_3d.stp` |
 | **ADS1115 16-bit ADC** | `ADS1115_module_sch` | `ADS1115_module_pcb` | `ADS1115_module_3d.step` |
 | **JST VH 4-pin Motor CAN** | `Connector:Conn_01x04_Pin` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical` | `JST_VH_B4P-VH_1x04_P3.96mm_Vertical_3d.stp` |
+
+---
+
+## 11. AI PCB Routing Failure Modes & Machina Grader Checks
+
+Audit of experimental programmatic/AI routing (`ce46d52`: `2,430` segments, `527` routing vias across ~60 nets) revealed five concrete failure modes where an AI passes basic KiCad DRC/connectivity checks yet produces an electrically, thermally, and manufacturably poor PCB. Machina's automated grader should explicitly catch these:
+
+1. **Sharp 90° / Acute Bends & Micro-Kink Stair-Stepping**
+   - *Observed failure (`ce46d52`):* `31` right-angle (`85°–95°`) bends, `5` acute (`< 85°`) bends, and `697` micro-segments shorter than `0.5 mm`.
+   - *AI thought process:* Grid/A* pathfinding steps orthogonally cell-by-cell and connects raw grid vertices directly into `PCB_TRACK` segments without collinear merging or 45° chamfering/miter smoothing.
+   - *Engineering hazard:* Acute/90° corners create acid-trap etching risks during fabrication and unnecessary impedance discontinuities; micro-kinks clutter Gerbers and complicate manual rework.
+   - *Machina grader check:* Reconstruct `(net, layer)` track polylines on non-pad vertices; fail or penalize acute bends (`< 85°`), unchamfered `90°` bends on signal/power traces, and excessive sub-`0.5 mm` collinear/jog micro-kinks.
+
+2. **Excessive & Erratic Layer-Hopping Vias**
+   - *Observed failure (`ce46d52`):* `527` routing vias on a 2-layer board with only ~60 signal/local nets (e.g., `GPIO47`: `25` vias, `TX1`: `23`, `GPIO2` & `GPIO41`: `20`, `SCL`: `18`).
+   - *AI thought process:* Assigning near-zero via penalty in the router cost function causes each net to jump between `F.Cu` and `B.Cu` repeatedly to dodge individual pads/traces instead of reserving clean layer-direction corridors (e.g., primarily horizontal on `F.Cu`, vertical on `B.Cu`).
+   - *Engineering hazard:* Every unnecessary via adds inductance, chews up `GND_BOT` copper continuity, increases hole count/fab risk, and makes debugging nearly impossible.
+   - *Machina grader check:* Enforce a per-net routing via budget (e.g., signal/GPIO nets `<= 4–6` routing vias/net, zero back-to-back ping-pong vias separated by `< 2 mm` without an obstacle/branch).
+
+3. **Ground Plane Fragmentation & Thin-Trace Island Bridging (`GND`)**
+   - *Observed failure (`ce46d52`):* Dense `B.Cu` routing chopped `GND_BOT` into isolated islands; to satisfy KiCad's `unconnected_items` DRC, the router dropped `87` `GND` vias and bridged disconnected `GND` islands using `86` thin (`0.254–0.30 mm` / `10–12 mil`) tracks.
+   - *AI thought process:* Treating `GND` like an ordinary signal net routed point-to-point after planes break, rather than routing signals minimally on `F.Cu` (or short `B.Cu` jumpers) to preserve contiguous return copper.
+   - *Engineering hazard:* **Critical thermal/safety defect** — if high return current (from `VDC`/buck outputs or fault currents) flows across a `0.254–0.30 mm` bridge trace linking two `GND` islands, that thin trace acts like a fuse (`~1.5–2 A` limit) while creating severe ground bounce and EMI loop area.
+   - *Machina grader check:* Run a connected-components check on the `GND` and `GND_M` copper pours alone (excluding thin `< 1.0 mm` tracks); fail if `GND` splits into disconnected islands or relies on thin traces (`< 1.0 mm`) to carry ground return continuity across power zones.
+
+4. **Unnecessary Power-Rail Meandering / "Up-and-Down" Detours**
+   - *Observed failure (`ce46d52`):* `+5V` (`F3` / `J24–J26` → `J21, J27, J39, J53`) used `85` segments spanning `X = [118.6, 290.0]`, `Y = [167.6, 219.4]` with repeated `F.Cu`/`B.Cu` hops (`76` top / `9` bottom segments) instead of a single direct `B.Cu`/`F.Cu` bus trunk behind the connectors.
+   - *AI thought process:* Sequential rip-up/reroute or naive net ordering lets early GPIO lines block direct corridors, forcing later power rails to take long multi-turn detours around the perimeter.
+   - *Engineering hazard:* Excess IR voltage drop, resistive heating, and coupling of switching/buck ripple across unrelated ADC/digital regions.
+   - *Machina grader check:* Compare total routed copper length of power/CAN nets against their Steiner/MST Euclidean span (`detour_ratio = routed_length / mst_length`), failing egregious detours (e.g., `> 2.0×`) and verifying IPC-2152 trace width for each rail's rated current.
+
+5. **Marginal Track-to-Plane Grazing & Poor Pad Entry**
+   - *Observed failure (`ce46d52`):* Traces barely kissing zone boundaries at oblique/edge tangents rather than entering pads cleanly or terminating via solid centered overlaps/vias.
+   - *AI thought process:* Accepting any geometric overlap `> 0` as "connected" in the internal graph without enforcing minimum overlap/entry width.
+   - *Engineering hazard:* Under-etching during fabrication can turn a razor-thin sliver connection into an open circuit or a localized hotspot under load.
+   - *Machina grader check:* Verify that every track terminating in a zone overlaps the filled zone polygon by at least `>= 0.5 × track_width` (or via a dedicated centered via/pad), and that traces exit SMD/THT pads cleanly along pad centerlines without acute acute-angle necking.

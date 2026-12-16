@@ -537,20 +537,7 @@
       "version": 5
     },
     "net_colors": null,
-    "netclass_assignments": {
-      "CAN0+": [
-        "CAN_DiffPair"
-      ],
-      "CAN0-": [
-        "CAN_DiffPair"
-      ],
-      "CAN1+": [
-        "CAN_DiffPair"
-      ],
-      "CAN1-": [
-        "CAN_DiffPair"
-      ]
-    },
+    "netclass_assignments": null,
     "netclass_patterns": []
   },
   "pcbnew": {
