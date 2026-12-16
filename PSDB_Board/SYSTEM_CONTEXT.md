@@ -203,7 +203,7 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
 
 ## 11. AI PCB Routing Failure Modes & Machina Grader Checks
 
-Audit of experimental programmatic/AI routing (`ce46d52`: `2,430` segments, `527` routing vias across ~60 nets) revealed five concrete failure modes where an AI passes basic KiCad DRC/connectivity checks yet produces an electrically, thermally, and manufacturably poor PCB. Machina's automated grader should explicitly catch these:
+Audit of experimental programmatic/AI routing (`ce46d52`: `2,430` segments, `527` routing vias across ~60 nets) revealed six concrete failure modes where an AI passes basic KiCad DRC/connectivity checks yet produces an electrically, thermally, and manufacturably poor PCB. Machina's automated grader should explicitly catch these:
 
 1. **Sharp 90° / Acute Bends & Micro-Kink Stair-Stepping**
    - *Observed failure (`ce46d52`):* `31` right-angle (`85°–95°`) bends, `5` acute (`< 85°`) bends, and `697` micro-segments shorter than `0.5 mm`.
@@ -233,4 +233,10 @@ Audit of experimental programmatic/AI routing (`ce46d52`: `2,430` segments, `527
    - *Observed failure (`ce46d52`):* Traces barely kissing zone boundaries at oblique/edge tangents rather than entering pads cleanly or terminating via solid centered overlaps/vias.
    - *AI thought process:* Accepting any geometric overlap `> 0` as "connected" in the internal graph without enforcing minimum overlap/entry width.
    - *Engineering hazard:* Under-etching during fabrication can turn a razor-thin sliver connection into an open circuit or a localized hotspot under load.
-   - *Machina grader check:* Verify that every track terminating in a zone overlaps the filled zone polygon by at least `>= 0.5 × track_width` (or via a dedicated centered via/pad), and that traces exit SMD/THT pads cleanly along pad centerlines without acute acute-angle necking.
+   - *Machina grader check:* Verify that every track terminating in a zone overlaps the filled zone polygon by at least `>= 0.5 × track_width` (or via a dedicated centered via/pad), and that traces exit SMD/THT pads cleanly along pad centerlines without acute-angle necking.
+
+6. **Decoupling & Input Filter Capacitor Placement Far from IC Pins**
+   - *Observed failure:* Placing `100 nF` decoupling and ADC input filter capacitors (`C1–C8`, `C9`, etc.) far from their target IC pins (`ADS1115` `VDD`/`GND`/`A0–A3`, `LM75A` `VDD`/`GND`).
+   - *AI thought process:* Optimizing purely for component-packing grid alignment or grouping passives together in a separate block rather than minimizing local AC current-loop area right at each IC pin.
+   - *Engineering hazard:* Long trace inductance defeats high-frequency decoupling (`> 10 MHz`), causes rail droop / ADC switched-capacitor sampling glitches, and couples motor/buck switching noise into high-impedance voltage dividers.
+   - *Machina grader check:* For every decoupling/filter capacitor connected to an IC supply (`VDD`/`+3.3V`) or ADC analog input pin, measure Euclidean pad-to-pad distance to the target IC pin (and check for a short, direct return to `GND`); flag or fail placements farther than `5–8 mm` or routed through long meandering stubs.
