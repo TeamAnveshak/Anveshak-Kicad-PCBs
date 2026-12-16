@@ -14,15 +14,15 @@ The PSDB is the central power distribution, E-stop safety, overvoltage/reverse-p
 ### 1.1 Dual 6S Li-Ion Power Paths (22.2 V Nominal / 25.2 V Max)
 | Path | Input Connector | Continuous Current | Peak Current | Switched Bus Net | Return Ground Domain |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M_BATT` (battery neg) → 2× parallel RPP `Q2`/`Q3` → `GND_M` |
+| **Motor Path** | `MOTOR_IN1` (XT90 Male) | **30 A** | **80 A** | `VCC` (via `Motor_Fuse` + `RL2`) | `GND_M` (battery neg `MOTOR_IN1-` tied directly to dual-layer stitched `GND_M` return plane) |
 | **Compute / Architecture Path** | `ARCH_IN1` (XT90 Male) | **10 A** | **15 A** | `VDC` (via `Arch_Fuse` + `RL1`) | `GND_A` (battery neg) → RPP `Q1` → `GND` |
 
-### 1.2 Grounding Architecture & Net-Tie (`NT1`) Safety Analysis
-- Motor return (`GND_M`) and Compute/Architecture return (`GND`) remain on **separate copper return planes/paths** back to their respective battery XT90 negative terminals (`MOTOR_IN1-` via 2× parallel low-side RPP `Q2`/`Q3`, and `ARCH_IN1-` via low-side RPP `Q1`).
-- **Critical Engineering Observation (Why a `0 Ω` Net-Tie `NT1` downstream of separate low-side RPP MOSFETs is hazardous):**
-  - Tying `GND_M` and `GND` together via a `0 Ω` Net-Tie (`NT1`) *after* `Q2/Q3` and `Q1` creates a **parallel return path** between the 80A Motor domain and the 10A Compute domain.
-  - If both battery inputs share a common supply/bench source, chassis ground, or if the Motor return path (`Q2/Q3` or `MOTOR_IN1-`) opens under fault/high load, **30A–80A motor return current can divert through `NT1` into the 10A Compute `GND` plane and `Q1`**, risking trace/MOSFET thermal failure and severe ground bounce on the ESP32-S3 and ADS1115s.
-  - **Consequence & Design Rule:** Keep `GND_M` and `GND` **isolated on the PSDB** (omit `NT1` in final routing, or replace with a `≥10 kΩ` / isolated measurement scheme). Because motor-node `JST VH` CAN ports (`J21`, `J27`, `J39`, `J53`) carry `GND`, **use isolated CAN transceivers on motor-node buses** (or a single upstream star point *before* the RPP MOSFETs) so motor return current never bridges onto Compute `GND` off-board either. For `VMotor` ADC sensing without a `0 Ω` ground tie, use a differential/isolated divider or high-impedance Kelvin sense back to `GND_M_BATT`.
+### 1.2 Grounding Architecture & Isolation (`GND_M` vs `GND`)
+- Motor return (`GND_M`) and Compute/Architecture return (`GND`) remain on **separate copper return planes/paths** back to their respective battery XT90 negative terminals (`MOTOR_IN1-` tied directly to `GND_M`, and `ARCH_IN1-` via low-side RPP `Q1` to `GND`).
+- **Critical Engineering Observation (Why a `0 Ω` Net-Tie `NT1` between `GND_M` and `GND` downstream of Compute RPP `Q1` is hazardous):**
+  - Tying `GND_M` and `GND` together via a `0 Ω` Net-Tie (`NT1`) when Compute uses low-side RPP `Q1` creates a **parallel return path** between the 80A Motor domain and the 10A Compute domain.
+  - If both battery inputs share a common supply/bench source, chassis ground, or if `MOTOR_IN1-` opens under fault/high load, **30A–80A motor return current can divert through `NT1` into the 10A Compute `GND` plane and `Q1`**, risking trace/MOSFET thermal failure and severe ground bounce on the ESP32-S3 and ADS1115s.
+  - **Consequence & Design Rule:** Keep `GND_M` and `GND` **isolated on the PSDB** (omit `NT1`, or use a `≥10 kΩ` / isolated measurement scheme). Because motor-node `JST VH` CAN ports (`J21`, `J27`, `J39`, `J53`) carry `GND`, **use isolated CAN transceivers on motor-node buses** (or tie grounds only at an external upstream star point *before* `Q1`) so motor return current never bridges onto Compute `GND` off-board either. For `VMotor` ADC sensing without a `0 Ω` ground tie, use a differential/isolated divider or high-impedance Kelvin sense.
 
 ---
 
@@ -129,9 +129,9 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 1. **Input Fusing (Both Paths):**
    - `J31` (`Motor_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **80 A** motor peak.
    - `J32` (`Arch_Fuse`): MAXI blade fuse holder (`Keystone 3555-2`), sized for **15 A** compute peak.
-2. **Low-Loss Reverse Polarity Protection (Both Paths):**
+2. **Low-Loss Reverse Polarity Protection (Compute/Architecture Path Only):**
    - Compute path (`Q1`): Low-side N-channel MOSFET (**`IRFB4110`**, 100V, 180A, ~3.7 mΩ typ, `TO-220-3_Vertical` THT) with Drain → `GND_A` (battery neg), Source → `GND` (system compute GND), `100 kΩ` Gate pull-up (`R29`) from `Varch24_Fused` + **10V Gate-Source Zener (`D2`, `BZT52C10`, `Diode_SMD:D_SOD-123`)**.
-   - Motor path (`Q2`, `Q3` parallel): **2× parallel** low-Rds(on) N-channel MOSFETs (**`IRFB4110`**, 100V, combined ~1.85 mΩ typ, `TO-220-3_Vertical` THT — unified SKU with `Q1`) with Drain → `GND_M_BATT` (battery neg), Source → `GND_M` (system motor GND), individual `15 Ω` gate resistors (`R33`, `R34`) + shared `47 kΩ` pull-up (`R30`) from `Vmotor24_fused` + shared **10V Gate-Source Zener (`D17`, `BZT52C10`, `Diode_SMD:D_SOD-123`)**.
+   - Motor path: **No active MOSFET RPP** — `MOTOR_IN1-` ties directly into the dual-layer stitched `GND_M` return plane (keyed XT90 Male battery input handles mechanical polarity protection, avoiding 80 A MOSFET thermal bottleneck on 2-layer 2 oz copper).
 3. **Post-Fuse 6S VBAT TVS Diodes & No Input Bulk Capacitance:**
    - Unidirectional 1500W SMD TVS diodes (**`SMCJ28A`**, `Diode_SMD:D_SMC`, Slkor 28V `V_RWM > 25.2 V max`) placed **post-fuse** on both `Vmotor24_fused` (`D22` → `GND_M`) and `Varch24_Fused` (`D23` → `GND`).
    - **No bulk electrolytic capacitors on the 6S battery inputs (`V_Motor`, `V_Arch`, `VCC`, `VDC`):** The off-board DC-DC buck modules and motor drivers already include local bulk capacitance; omitting PSDB battery-input bulk caps prevents excessive inrush current spikes and relay contact arcing.
@@ -178,7 +178,7 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
   - Added `SYSTEM_CONTEXT.md`.
   - Configured Lion Circuits + PCB Power + IPC-2221 6S DRC rules in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`.
   - Upgraded `PSDB_Board.kicad_sch` into 9 clean boxed blocks with inline review comments, Indian-store verified components (`IRFB4110` TO-220 THT RPP MOSFETs on both Compute and 2× parallel Motor paths + `1N4740A` DO-41 10V gate Zeners; 5×20 mm PCB fuse holders + `1.5KE6.8A`/`1.5KE15A`/`1.5KE18A` 1500W DO-201AD OVP TVS diodes; `1N4728A` 3.3V ADC clamp Zeners; `D24` `1N4729A` 3.6V `+3.3V` rail clamp; `LM75A` SOIC-8 temp sensor @ `0x4A`), star-ground `NetTie_2`, battery-input TVS (`D22`/`D23`) & input bulk caps intentionally omitted, 4 unified `CAN_Module_sch` slots (built-in 120 Ω termination on modules), 4th JST VH port (all 4 on `+5V`), 2× XT60F on `+V_Random`, 4× M3 mounting holes + 300W buck stack mounting symbol, upright power symbols, and 0 ERC errors.
-  - Updated `PSDB_Board.kicad_pcb` copper planes (`29` zones across `F.Cu`/`B.Cu`) and `620` stitching vias (`0.90 mm` pad / `0.50 mm` drill); removed experimental auto-routed tracks/vias from `ce46d52` cleanly for manual routing (`0` copper/via DRC errors).
+  - Final pre-Machina cleanup: removed optional extra GPIO breakout headers (`J36`, `J46`), removed Motor-path RPP (`Q2`, `Q3`, `R30`, `R33`, `R34`, `D17`) with `MOTOR_IN1-` tied directly to dual-layer stitched `GND_M` (keeping Compute RPP `Q1`), relocated `RL1` and updated `Varch24_Fused`/`VDC`/`GND_M` planes + stitching vias (`0` schematic ERC errors).
 
 ---
 
@@ -205,11 +205,11 @@ Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
 
 Audit of experimental programmatic/AI routing (`ce46d52`: `2,430` segments, `527` routing vias across ~60 nets) revealed six concrete failure modes where an AI passes basic KiCad DRC/connectivity checks yet produces an electrically, thermally, and manufacturably poor PCB. Machina's automated grader should explicitly catch these:
 
-1. **Sharp 90° / Acute Bends & Micro-Kink Stair-Stepping**
+1. **Unnecessary 90° Routing, Acute Bends & Micro-Kink Stair-Stepping (Heavy Score Penalty)**
    - *Observed failure (`ce46d52`):* `31` right-angle (`85°–95°`) bends, `5` acute (`< 85°`) bends, and `697` micro-segments shorter than `0.5 mm`.
-   - *AI thought process:* Grid/A* pathfinding steps orthogonally cell-by-cell and connects raw grid vertices directly into `PCB_TRACK` segments without collinear merging or 45° chamfering/miter smoothing.
-   - *Engineering hazard:* Acute/90° corners create acid-trap etching risks during fabrication and unnecessary impedance discontinuities; micro-kinks clutter Gerbers and complicate manual rework.
-   - *Machina grader check:* Reconstruct `(net, layer)` track polylines on non-pad vertices; fail or penalize acute bends (`< 85°`), unchamfered `90°` bends on signal/power traces, and excessive sub-`0.5 mm` collinear/jog micro-kinks.
+   - *AI thought process:* AI routers tend to introduce a large number of unnecessary `90°` trace bends for no engineering reason—grid/A* pathfinding steps orthogonally cell-by-cell and connects raw grid vertices directly into `PCB_TRACK` segments without collinear merging or `45°` chamfering/miter smoothing.
+   - *Engineering hazard:* Unnecessary `90°` and acute corners reflect poor layout discipline, create acid-trap etching risks during fabrication and impedance discontinuities, and micro-kinks clutter Gerbers and complicate manual rework.
+   - *Machina grader check (Low-Scoring Rule):* Reconstruct `(net, layer)` track polylines excluding vertices coinciding with pad/via centers (`< 0.15 mm`) or T-junctions. **Any board containing mid-trace `90°` (`85°–95°`) track bends must receive a low routing score / heavy penalty** (steep per-bend deduction or capped routing subscore), alongside strict penalties/failures for acute bends (`< 85°`) and excessive sub-`0.5 mm` collinear/jog micro-kinks.
 
 2. **Excessive & Erratic Layer-Hopping Vias**
    - *Observed failure (`ce46d52`):* `527` routing vias on a 2-layer board with only ~60 signal/local nets (e.g., `GPIO47`: `25` vias, `TX1`: `23`, `GPIO2` & `GPIO41`: `20`, `SCL`: `18`).
