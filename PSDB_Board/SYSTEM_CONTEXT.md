@@ -155,19 +155,23 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 - **Ergonomics:** ≥ 5 mm physical clearance between adjacent XT60 housings for finger/tool access; clear silkscreen port, rail, E-stop, CAN0/CAN1, and polarity labels.
 
 ### 8.2 Combined Manufacturer DRC Rules (Lion Circuits + PCB Power — 2-Layer, 2 oz Cu)
-Enforced in `PSDB_Board.kicad_pro` and `PSDB_Board.kicad_dru`:
+Enforced identically across `PSDB_Board.kicad_pro` (Board Setup → Design Rules → Constraints), `PSDB_Board.kicad_pcb` (`(setup ...)`), and `PSDB_Board.kicad_dru` (Custom Rules):
 
-| Parameter | Enforced Rule | Notes |
+| Parameter | Enforced Value | KiCad Setting Location / Notes |
 | :--- | :--- | :--- |
-| **Default & Min Track Width** | **0.254 mm (10 mil)** | Enforced across entire board |
-| **Min Trace / Pour Clearance** | **0.254 mm (10 mil)** | Default netclass & board rule |
-| **6S High-Current Clearance (IPC-2221)** | **≥ 0.50 mm** (25.2 V external coated/uncoated margin) | Applied to 6S battery / motor / compute HV nets via `.kicad_dru` |
-| **Min Drill Diameter** | **0.30 mm** | PTH & via drills |
-| **Min Annular Ring** | **0.152 mm** | Min via diameter **0.61 mm** (`0.30 + 2 × 0.155`) |
-| **Min Copper-to-Edge Clearance** | **0.30 mm** (0.50 mm preferred) | Board outline clearance |
-| **Min Solder Mask Bridge** | **0.12 mm** | Between adjacent SMD pads |
-| **Min Silkscreen Line Width / Height** | **0.152 mm / 1.00 mm** | Legible fab silkscreen |
-| **Copper Pour Hygiene** | Remove dead/isolated copper islands; dense IPC-2152 thermal/current via stitching between `F.Cu` and `B.Cu` on high-current nets. |
+| **Minimum clearance** | **0.254 mm** (10 mil) | Board Setup → Constraints (`min_clearance`) + Default netclass + `.kicad_dru` |
+| **Minimum track width** | **0.254 mm** (10 mil) | Board Setup → Constraints (`min_track_width`) + `.kicad_dru` |
+| **Minimum connection width** | **0.254 mm** (10 mil) | Board Setup → Constraints (`min_connection`) |
+| **Minimum annular width** | **0.152 mm** (6 mil) | Board Setup → Constraints (`min_via_annular_width`) + `.kicad_dru` |
+| **Minimum via diameter** | **0.61 mm** (24 mil) | Board Setup → Constraints (`min_via_diameter`) + `.kicad_dru` (`0.30 + 2 × 0.155`) |
+| **Copper to hole clearance** | **0.254 mm** (10 mil) | Board Setup → Constraints (`min_hole_clearance`) |
+| **Copper to edge clearance** | **0.30 mm** | Board Setup → Constraints (`min_copper_edge_clearance`) + `.kicad_dru` |
+| **Minimum drill size** | **0.30 mm** | Board Setup → Constraints (`min_through_hole_diameter`) + `.kicad_dru` (`hole_size`) |
+| **Hole to hole clearance** | **0.25 mm** | Board Setup → Constraints (`min_hole_to_hole`) |
+| **Minimum solder mask bridge** | **0.12 mm** | Board Setup → Solder Mask/Paste (`solder_mask_min_width` in `.kicad_pcb` setup — **never** put `solder_mask_bridge` in `.kicad_dru`, as KiCad 10 fails to parse `.kicad_dru` on that keyword and silently skips all custom rules!) |
+| **Minimum silkscreen line width / height** | **0.152 mm / 1.00 mm** | Board Setup → Constraints (`min_text_thickness`, `min_text_height`) + `.kicad_dru` |
+| **6S High-Current Pour Clearance (IPC-2221B)** | **≥ 0.50 mm** (pours) / **≥ 0.254 mm** (ADC sense traces) | `.kicad_dru` `IPC2221_6S_HV_Pour_Clearance` on high-current 6S zones (`V_Motor`, `Vmotor24_fused`, `VCC`, `V_Arch`, `Varch24_Fused`, `VDC`); IPC-2221B Table 6-1 (16–30 V) requires 0.05 mm coated / 0.10 mm uncoated / 0.25 mm leads, so `0.254 mm` on low-current 6S ADC divider traces satisfies IPC-2221B. |
+| **Copper Pour Hygiene** | Remove dead/isolated copper islands; dense IPC-2152 thermal/current via stitching between `F.Cu` and `B.Cu` on high-current nets. | Zone fill defaults (`remove_islands: 1`, `min_island_area: 10.0 mm²`, `min_thickness: 0.25 mm`) |
 
 ---
 
