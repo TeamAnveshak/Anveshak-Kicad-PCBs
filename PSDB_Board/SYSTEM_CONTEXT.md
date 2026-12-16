@@ -86,21 +86,21 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 
 ## 5. Dual-Channel CAN Bus & Signal Distribution
 
-- **Two independent CAN buses:** `CAN0` (`CANH`, `CANL`) and `CAN1` (`CANH2`, `CANL2`).
+- **Two independent CAN buses:** `CAN0` (`CAN0+` = CANH, `CAN0-` = CANL) and `CAN1` (`CAN1+` = CANH, `CAN1-` = CANL).
 - **Termination:** **120 Ω bus termination resistors are integrated inside the `CAN_Module` transceiver boards themselves** — no separate on-PSDB termination resistors or jumpers are placed.
 - **4× On-Board CAN Transceiver Slots** (`Anveshak_Symbols:CAN_Module_sch` / `Anveshak_Footprints:CAN_Module_pcb`, using two bottom-side 2.54 mm female headers spaced **20.0 mm** apart in X: 5-pin at `X = -10.5 mm, Y = +5.08 mm` / pads 1–5; 2-pin at `X = +9.5 mm, Y = +1.0 mm` / pads 6–7):
   - **5-pin input header (Pads 1–5):** `Pin 1 = TXD`, `Pin 2 = RXD`, `Pin 3 = +5.2V (or +5V)`, `Pin 4 = +3.3V`, `Pin 5 = GND`.
-  - **2-pin CAN bus header (Pads 6–7):** `Pad 6 (Pin 1) = CANL`, `Pad 7 (Pin 2) = CANH`.
+  - **2-pin CAN bus header (Pads 6–7):** `Pad 6 (Pin 1) = CANL (CAN0-/CAN1-)`, `Pad 7 (Pin 2) = CANH (CAN0+/CAN1+)`.
   1. `U5` (`ORIN_CAN0`, Jetson Orin Nano ↔ `CAN0`)
   2. `U6` (`ORIN_CAN1`, Jetson Orin Nano ↔ `CAN1`)
   3. `U7` (`S3_CAN0`, ESP32-S3 ↔ `CAN0`)
   4. `U4` (`S3_CAN1`, ESP32-S3 ↔ `CAN1`)
 - **4× SBC CAN Ports** — `Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical`:
   - `J10` (`ORIN1 IN`, CAN0) & `J11` (`ORIN2 IN`, CAN1): **3.3V logic TX, RX, GND** to Orin's on-board transceivers (no 3.3V power pin; Orin powered via 12V).
-  - `J28` (`RPI 0`, CAN0) & `J9` (`RPI 1`, CAN1): **Differential CANH, CANL, GND** to RPi CAN HAT (no 3.3V power pin; RPi powered via 5V).
+  - `J28` (`RPI 0`, CAN0) & `J9` (`RPI 1`, CAN1): **Differential `CAN0+/CAN0-` (`CAN1+/CAN1-`), GND** to RPi CAN HAT (no 3.3V power pin; RPi powered via 5V).
 - **4× Motor-Node CAN Distribution Ports** — `Connector_JST:JST_VH_B4P-VH_1x04_P3.96mm_Vertical`:
   - 2 ports on `CAN0` (`J21`, `J39`) and 2 ports on `CAN1` (`J27`, `J53`).
-  - **Strict Pinout Order:** `Pin 1 = +5V`, `Pin 2 = GND`, `Pin 3 = CANH`, `Pin 4 = CANL`.
+  - **Strict Pinout Order:** `Pin 1 = +5V`, `Pin 2 = GND`, `Pin 3 = CANH (CAN0+/CAN1+)`, `Pin 4 = CANL (CAN0-/CAN1-)`.
 
 ---
 

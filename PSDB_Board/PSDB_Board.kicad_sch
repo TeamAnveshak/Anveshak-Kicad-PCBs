@@ -10570,6 +10570,16 @@
 	)
 	(wire
 		(pts
+			(xy 190.5 402.59) (xy 190.5 406.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6ac47d70-5b39-4cf4-8da0-f26c4b7aeefa")
+	)
+	(wire
+		(pts
 			(xy 675.64 524.51) (xy 675.64 528.32)
 		)
 		(stroke
@@ -11507,6 +11517,16 @@
 			(type default)
 		)
 		(uuid "9683ee9a-61d1-4409-aeee-0612f7917b48")
+	)
+	(wire
+		(pts
+			(xy 190.5 378.46) (xy 190.5 382.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97177d7a-8384-48c0-9049-698397f89036")
 	)
 	(wire
 		(pts
@@ -12637,6 +12657,16 @@
 			(type default)
 		)
 		(uuid "c99025f7-5b9e-4038-80c2-a2e0dd9db3e2")
+	)
+	(wire
+		(pts
+			(xy 190.5 389.89) (xy 190.5 394.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c9af6800-9627-4f7d-b6bb-810c9f28c207")
 	)
 	(wire
 		(pts
@@ -14032,7 +14062,7 @@
 			)
 		)
 	)
-	(global_label "CANH2"
+	(global_label "CAN1+"
 		(shape bidirectional)
 		(at 421.64 388.62 0)
 		(effects
@@ -14054,7 +14084,7 @@
 			)
 		)
 	)
-	(global_label "CANH2"
+	(global_label "CAN1+"
 		(shape bidirectional)
 		(at 421.64 492.76 0)
 		(effects
@@ -14362,7 +14392,7 @@
 			)
 		)
 	)
-	(global_label "CANL"
+	(global_label "CAN0-"
 		(shape bidirectional)
 		(at 309.88 447.04 0)
 		(effects
@@ -14516,7 +14546,7 @@
 			)
 		)
 	)
-	(global_label "CANH"
+	(global_label "CAN0+"
 		(shape bidirectional)
 		(at 304.8 546.1 0)
 		(effects
@@ -14692,7 +14722,7 @@
 			)
 		)
 	)
-	(global_label "CANL2"
+	(global_label "CAN1-"
 		(shape bidirectional)
 		(at 421.64 447.04 0)
 		(effects
@@ -14758,7 +14788,7 @@
 			)
 		)
 	)
-	(global_label "CANL"
+	(global_label "CAN0-"
 		(shape bidirectional)
 		(at 309.88 393.7 0)
 		(effects
@@ -14780,7 +14810,7 @@
 			)
 		)
 	)
-	(global_label "CANL2"
+	(global_label "CAN1-"
 		(shape bidirectional)
 		(at 421.64 548.64 0)
 		(effects
@@ -14802,7 +14832,7 @@
 			)
 		)
 	)
-	(global_label "CANL2"
+	(global_label "CAN1-"
 		(shape bidirectional)
 		(at 421.64 393.7 0)
 		(effects
@@ -14868,7 +14898,7 @@
 			)
 		)
 	)
-	(global_label "CANH"
+	(global_label "CAN0+"
 		(shape bidirectional)
 		(at 309.88 388.62 0)
 		(effects
@@ -15110,7 +15140,7 @@
 			)
 		)
 	)
-	(global_label "CANH2"
+	(global_label "CAN1+"
 		(shape bidirectional)
 		(at 421.64 441.96 0)
 		(effects
@@ -15132,7 +15162,7 @@
 			)
 		)
 	)
-	(global_label "CANL"
+	(global_label "CAN0-"
 		(shape bidirectional)
 		(at 304.8 548.64 0)
 		(effects
@@ -15154,7 +15184,7 @@
 			)
 		)
 	)
-	(global_label "CANL2"
+	(global_label "CAN1-"
 		(shape bidirectional)
 		(at 421.64 495.3 0)
 		(effects
@@ -15198,7 +15228,7 @@
 			)
 		)
 	)
-	(global_label "CANL2"
+	(global_label "CAN1-"
 		(shape bidirectional)
 		(at 363.22 548.64 0)
 		(effects
@@ -15220,7 +15250,7 @@
 			)
 		)
 	)
-	(global_label "CANH2"
+	(global_label "CAN1+"
 		(shape bidirectional)
 		(at 363.22 546.1 0)
 		(effects
@@ -15594,7 +15624,7 @@
 			)
 		)
 	)
-	(global_label "CANH"
+	(global_label "CAN0+"
 		(shape bidirectional)
 		(at 246.38 546.1 0)
 		(effects
@@ -15968,7 +15998,7 @@
 			)
 		)
 	)
-	(global_label "CANL"
+	(global_label "CAN0-"
 		(shape bidirectional)
 		(at 246.38 548.64 0)
 		(effects
@@ -16012,7 +16042,7 @@
 			)
 		)
 	)
-	(global_label "CANH2"
+	(global_label "CAN1+"
 		(shape bidirectional)
 		(at 421.64 546.1 0)
 		(effects
@@ -16144,7 +16174,7 @@
 			)
 		)
 	)
-	(global_label "CANL"
+	(global_label "CAN0-"
 		(shape bidirectional)
 		(at 363.22 495.3 0)
 		(effects
@@ -16562,7 +16592,7 @@
 			)
 		)
 	)
-	(global_label "CANH"
+	(global_label "CAN0+"
 		(shape bidirectional)
 		(at 363.22 492.76 0)
 		(effects
@@ -16782,7 +16812,7 @@
 			)
 		)
 	)
-	(global_label "CANH"
+	(global_label "CAN0+"
 		(shape bidirectional)
 		(at 309.88 441.96 0)
 		(effects
@@ -25169,7 +25199,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "47716335-d57d-455a-9a2d-08fd26ad8548")
 		(property "Reference" "J46"
 			(at 698.5 147.32 0)
@@ -25412,7 +25442,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "4ab11c6a-f87b-4e12-98c1-53f9f0efba92")
 		(property "Reference" "J33"
 			(at 510.54 199.39 0)
@@ -26096,6 +26126,86 @@
 			(project "PSDB_Board"
 				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
 					(reference "#PWR0156")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 190.5 386.08 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4f44ad10-fd4a-4c81-a570-cf0b83030b58")
+		(property "Reference" "D22"
+			(at 193.04 384.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "LED"
+			(at 193.04 387.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_1206_3216Metric"
+			(at 190.5 386.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 190.5 386.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 386.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a453aa20-1ed6-4855-9816-f4d42a241d14")
+		)
+		(pin "2"
+			(uuid "de32960b-0f7d-4cea-99dc-c6507cdbe526")
+		)
+		(instances
+			(project "PSDB_Board"
+				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
+					(reference "D22")
 					(unit 1)
 				)
 			)
@@ -27511,6 +27621,86 @@
 	)
 	(symbol
 		(lib_id "Device:R")
+		(at 190.5 398.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5bfb0b25-e3ee-4a99-8b33-ceaede409699")
+		(property "Reference" "R28"
+			(at 193.04 397.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R"
+			(at 193.04 400.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 190.5 398.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 190.5 398.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 398.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "00e1afa2-b469-45dc-81d8-ea1265a12585")
+		)
+		(pin "2"
+			(uuid "dc07f404-a0fc-4670-acd6-d30e4c5fabe8")
+		)
+		(instances
+			(project "PSDB_Board"
+				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
 		(at 132.08 398.78 0)
 		(unit 1)
 		(body_style 1)
@@ -27662,6 +27852,82 @@
 			(project "PSDB_Board"
 				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
 					(reference "A2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 190.5 406.4 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "60103549-a820-4409-8292-93887b844107")
+		(property "Reference" "#PWR0194"
+			(at 190.5 408.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 190.5 410.464 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 406.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 190.5 406.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 406.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d28b5225-adee-4b6e-9d28-230c38454b75")
+		)
+		(instances
+			(project "PSDB_Board"
+				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
+					(reference "#PWR0194")
 					(unit 1)
 				)
 			)
@@ -28561,7 +28827,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "64ce0952-00db-4339-ba85-c2e8a3590398")
 		(property "Reference" "J34"
 			(at 566.42 199.39 0)
@@ -29206,7 +29472,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "6a0d3a05-c391-4ff1-9dfa-a9cb46830ca2")
 		(property "Reference" "J35"
 			(at 622.3 199.39 0)
@@ -31076,6 +31342,82 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+5V")
+		(at 190.5 378.46 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7a392f70-b94e-4b85-a21c-140389b02d11")
+		(property "Reference" "#PWR0193"
+			(at 190.5 381 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+V_Random"
+			(at 190.5 374.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 190.5 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 378.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4e4e2054-cd16-4233-8e2f-341d41736cff")
+		)
+		(instances
+			(project "PSDB_Board"
+				(path "/c90cabe8-af14-4102-a12d-89f08c5441e0"
+					(reference "#PWR0193")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 673.1 259.08 0)
 		(unit 1)
@@ -31422,7 +31764,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7c9f3135-435d-4680-83a2-29fd04597830")
 		(property "Reference" "J36"
 			(at 698.5 85.09 0)
@@ -32679,9 +33021,9 @@
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "83e5b50e-0d2d-45de-8586-9b85bd76e41e")
 		(property "Reference" "J43"
 			(at 624.84 250.19 0)
