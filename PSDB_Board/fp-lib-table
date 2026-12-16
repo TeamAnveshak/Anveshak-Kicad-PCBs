@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Anveshak_Footprints")(type "KiCad")(uri "${KIPRJMOD}/../../Anveshak-Kicad-Libraries/footprints/Anveshak_Footprints.pretty")(options "")(descr ""))
+)

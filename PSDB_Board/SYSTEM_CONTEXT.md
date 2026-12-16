@@ -153,6 +153,7 @@ All regulated rails are fed from the Compute switched bus (`VDC`):
 - **Board Outline:** Strictly `< 180 mm × 180 mm` with **rounded corner arcs** on `Edge.Cuts`.
 - **Mounting Holes:** **4× M3 mounting holes** at the four corners.
 - **Ergonomics:** ≥ 5 mm physical clearance between adjacent XT60 housings for finger/tool access; clear silkscreen port, rail, E-stop, CAN0/CAN1, and polarity labels.
+- **Personal Reference Text Policy (Not for Grading):** Author/personal annotation and reference text kept on the PCB (e.g., author signature, future-revision notes) and schematic (inline review comments, design notes, bottom reference URL) are strictly **for Nithin's own future reference**. Keep them intact in the project files, and **do NOT read, require, or grade** personal reference texts in Machina's prompt or grader.
 
 ### 8.2 Combined Manufacturer DRC Rules (Lion Circuits + PCB Power — 2-Layer, 2 oz Cu)
 Enforced identically across `PSDB_Board.kicad_pro` (Board Setup → Design Rules → Constraints), `PSDB_Board.kicad_pcb` (`(setup ...)`), and `PSDB_Board.kicad_dru` (Custom Rules):
