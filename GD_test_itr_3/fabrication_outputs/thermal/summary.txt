@@ -1,0 +1,48 @@
+=== GD_test_itr_3 Coupled DCIR + Steady-State Thermal Summary ===
+Stackup:          2 oz Cu (70 um) F.Cu / 1.51 mm FR-4 / 2 oz Cu (70 um) B.Cu
+Grid resolution:  623 x 347 px (dx=0.1500 mm, dy=0.1499 mm)
+Operating point:  V_in=24.00 V (J2.2 /VM), GND=0 V (J2.1), I_load=10.00 A (J1.1 -> J1.2)
+Ambient temp:     40.0 C, h_eff=12.0 W/(m^2*K) per side
+
+--- KCL Conservation Check ---
+I_in  (J2.2 /VM):   10.0000 A
+I_out (J2.1 GND):   10.0000 A
+I(Q1) + I(Q3):      10.0000 A  (Q1=4.816 A, Q3=5.184 A)
+I(Q6) + I(Q8):      10.0000 A  (Q6=5.043 A, Q8=4.957 A)
+I(R21):             10.0000 A
+
+--- Voltage Drops (at 10.0 A) ---
+V_motor (J1.1 - J1.2): 23.8678 V  (Total board drop: 132.20 mV, R_eq=13.22 mOhm)
+  /VM Cu drop (J2.2 -> Q1/Q3 D):          10.77 mV
+  High-side A MOSFETs (Q1||Q3):           18.00 mV
+  /OUTA Cu drop (Q1/Q3 S -> J1.1):        13.51 mV
+  /OUTB Cu drop (J1.2 -> Q6/Q8 D):        11.44 mV
+  Low-side B MOSFETs (Q6||Q8):            18.00 mV
+  Net-(D3-A) Cu drop (Q6/Q8 S -> R21.2):  13.31 mV
+  Shunt R21 (3.0 mOhm):                   30.00 mV
+  GND Cu drop (R21.1 -> J2.1):            17.17 mV
+
+--- Power Dissipation Breakdown ---
+  Q1  (3.6 mOhm):  83.50 mW  (4.816 A)
+  Q3  (3.6 mOhm):  96.74 mW  (5.184 A)
+  Q6  (3.6 mOhm):  91.54 mW  (5.043 A)
+  Q8  (3.6 mOhm):  88.47 mW  (4.957 A)
+  R21 (3.0 mOhm): 300.00 mW  (10.000 A)
+  Copper planes:  597.21 mW
+  Via barrels:     12.15 mW
+  TOTAL LOSS:     1.2696 W
+
+--- Current Density & Top Vias ---
+  F.Cu J max: 103.92 A/mm^2  (99.9th pct: 40.11 A/mm^2)
+  B.Cu J max: 53.09 A/mm^2  (99.9th pct: 31.58 A/mm^2)
+  Top 5 highest-current vias:
+    tht:J2   net=/VM          d=2.70mm at (111.75, 98.15): 1.457 A (0.28 mW)
+    tht:J1   net=/OUTB        d=2.70mm at (188.55, 87.85): 1.424 A (0.28 mW)
+    tht:J2   net=GND          d=2.70mm at (111.75, 105.35): 1.401 A (0.26 mW)
+    tht:J1   net=/OUTA        d=2.70mm at (188.55, 95.05): 1.383 A (0.26 mW)
+    via      net=/OUTB        d=0.40mm at (175.08, 66.21): 0.593 A (0.34 mW)
+
+--- Steady-State Temperature (T_amb = 40.0 C) ---
+  F.Cu Max: 72.58 C (ΔT = 32.58 C) at (167.98, 88.20) mm
+  B.Cu Max: 56.73 C (ΔT = 16.73 C) at (170.68, 86.69) mm
+  Board Min: 40.81 C, Mean: 50.89 C
